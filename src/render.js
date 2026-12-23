@@ -1,4 +1,4 @@
-import { DIRECTIONS, center, corners, edge, key } from './geometry.js';
+import { adjacent, DIRECTIONS, center, corners, edge, key } from './geometry.js';
 import { pips, isRed } from './generator.js';
 import { startingPieces } from './pieces.js';
 import { NUMERALS } from './numerals.js';
@@ -95,30 +95,85 @@ const FRONT = {
     +path('#fff3a4','M-24-32l1 5 5 1-5 1-1 5-1-5-5-1 5-1ZM23-24l2 6 5 2-5 1-2 7-1-7-6-1 6-2Z'),
 };
 const use = (id,x=0,y=0,s=1) => at(x,y,s,`<use href="#fs-${id}"/>`);
+const mirror = body=>`<g transform="scale(-1 1)">${body}</g>`;
+const pineAt=(x,y,s)=>use('pine',x,y,s);
+const log=(x,y)=>at(x,y,1,path('#622f1a','M0-4L15-7Q20-4 16 1L0 4Z')
+  +path('#b76c35','M0-4L15-7 17-5 0-1Z')+sun(0,0,4,'#ffce85')+sun(0,0,2,'#b97438'));
+const blade = path('#8c5019','M0 0L-2-15H3V-6Z')+path('#fff0ac','M0-14H2V-6L0-4Z');
+const mill = path('#b16b20','M-7 12-4-3H5L9 12Z')+path('#ffe6a3','M-7 12-4-3H1L2 12Z')
+  +path('#783b1f','M-8-3 0-11 8-3ZM-3 12V7H0V12Z')
+  +[30,120,210,300].map(a=>`<g transform="rotate(${a})">${blade}</g>`).join('')+sun(0,0,2,'#64351f');
+const kiln = path('#873122','M-16 11V-1L-7-10V-18H6V-10L16-1V11Z')
+  +path('#ff9b59','M-16 11V-1L-7-10V-18H0V-8L-4 0V11Z')
+  +path('#ffcb8c','M-17-2H16V1H-17ZM-8-19H7V-16H-8Z')
+  +path('#502726','M-9 11V7A8 8 0 0 1 7 7V11Z')+path('#ff851e','M-6 11L-5 5-2 8 1 2 4 11Z')
+  +path('#ffe284','M-4 11L-1 7 1 11Z');
+const glint=path('#fff6bf','M0-8 1-1 6 0 1 1 0 8-1 1-6 0-1-1Z');
+
 function landscape(r,i) {
-  const x=[-6,5,0][i],flip=body=>i===1?`<g transform="scale(-1 1)">${body}</g>`:body;
-  const back=flip(use('back-'+r)),front=flip(use('front-'+r));
+  const back=use('back-'+r),front=i===1?mirror(use('front-'+r)):use('front-'+r);
   const emblem=(a,b,s)=>use('art-'+r,a,b,s);
   switch(r) {
     case 'lumber':
-      return back+use('pine',-22,-11,.87)+use('pine',22,-13,1)
-        +use('pine',x-11,-18,.92)+use('pine',x+12,-16,.9)+use('pine',x,-16,1.13)
-        +front+use('pine',-32,2,i===1?.58:.75)+use('pine',31,3,i===0?.55:.73);
+      if(i===1) return back+pineAt(-18,-17,1.08)+pineAt(-5,-13,.82)+pineAt(25,-12,.71)+front
+        +path('#103930','M-7-7L15-14 34-6 8-3Z')+log(-3,-12)+log(6,-12)+log(1,-20)+pineAt(-30,1,.7);
+      if(i===2) return back+path('#9bc776','M-32-1Q0-25 38-14L-8 14Z')
+        +path('#367c49','M-40-6Q-15-18 42-1V16H-40Z')+front
+        +pineAt(-14,-13,1.29)+pineAt(14,-16,1.1)+pineAt(28,-4,.7);
+      return back+pineAt(-25,-11,.87)+pineAt(24,-13,.91)+pineAt(-13,-17,.9)
+        +pineAt(11,-16,.9)+pineAt(-2,-16,1.13)+front+pineAt(-32,2,.75)+pineAt(31,3,.55);
     case 'ore':
-      return back+use('peak',-18,-14,.86)+use('peak',19,-15,.93)+use('peak',x,-15,1.22)+front;
-    case 'wool':
-      return back+front+at(x,-8,1,'<ellipse rx="17" ry="3" fill="#5b923c"/>')
-        +flip(emblem(i===1?-x:x,-23,1))+[[-28,15],[28,14],[30,12]].map(([a,b])=>sun(a,b,1.5,'#fff6b3')).join('');
+      if(i===1) return back+use('peak',-13,-16,1.14)+use('peak',12,-16,1.14)+front;
+      if(i===2) return back+use('peak',-10,-15,1.26)+front
+        +path('#222b3e','M4-6V-19L15-25 25-18V-6Z')
+        +path('#bd8955','M3-6V-21H26V-6H22V-18H7V-6Z')
+        +path('#ffdb9d','M1-23H28V-20H1ZM5-18H11L6-12ZM22-18H17L22-12Z')
+        +path('#72533a','M12-3L29-5 31-3 14-1ZM19 2L34 0 37 2 22 4Z')
+        +path('#a8b6c6','M10-8H12L29 6H26ZM17-8H19L38 4H35Z');
+      return back+use('peak',0,-12,1.43)+front;
+    case 'wool': {
+      const sheep=(x,y,s,left=false)=>at(x,y,s,'<ellipse cy="15" rx="17" ry="3" fill="#5b923c"/>'
+        +(left?mirror(emblem(0,0,1)):emblem(0,0,1)));
+      const flowers=[[-28,15],[28,14],[30,12]].map(([a,b])=>sun(a,b,1.5,'#fff6b3')).join('');
+      if(i===1) return back+front+sheep(12,-25,.67)+sheep(-16,-19,.76)+flowers;
+      if(i===2) return back+front+path('#729448','M-39-6Q-10-24 36-11L-20 0Z')
+        +path('#827b56','M8-14L33-10 40 1 7-5Z')
+        +path('#e3d9a0','M9-14L21-12V-8L9-10ZM22-12L34-10V-6L22-8ZM15-8L28-6V-2L15-4ZM29-6L37-5 39 0 29-2Z')
+        +sheep(-4,-24,.93,true)+flowers;
+      return back+front+sheep(0,-23,1)+flowers;
+    }
     case 'grain':
-      return back+front+emblem(x/2,-21,1.03)+use('ear',-30,3,.69)+use('ear',31,4,.78);
+      if(i===1) return back+front+at(10,-22,1.04,mill)+emblem(-17,-15,.71)+use('ear',30,5,.66);
+      if(i===2) return back+front+path('#a55a0c','M-20-4L-14-17-5-17 1-4ZM7-6L13-16 20-16 26-6Z')
+        +emblem(16,-21,.63)+emblem(-10,-24,.77)
+        +path('#ffe18a','M-19-17H-1V-14H-19ZM9-16H22V-13H9Z')
+        +path('#743b0d','M-19-14H-1V-12H-19ZM9-13H22V-11H9Z');
+      return back+front+emblem(0,-21,1.03)+use('ear',-30,3,.69)+use('ear',31,4,.78);
     case 'brick':
-      return back+front+at(x,-21,1.21,path('#8d3224','M-18 12L6 6H20L26 13 1 16Z'))
-        +emblem(x,-21,1.21)+at(x<0?29:-29,3,.74,path('#802820','M-9 6L6 0 14 5 8 8Z')+use('block'));
+      if(i===1) return back+front+at(6,-18,1,kiln)+emblem(-17,-14,.72)+use('block',28,-1,.7);
+      if(i===2) return back+path('#a9422a','M-48-16H-23V-23H-15V-30H25V-22H11V-16H1V-5H-48Z')
+        +path('#ffc285','M-15-30H25L22-27H-15ZM-23-23H11L6-20H-23ZM-40-16H1L-4-13H-40Z')
+        +front+emblem(12,-16,.9)+use('block',-22,-6,.8)+use('block',-32,4,.74);
+      return back+front+at(-4,-21,1.21,path('#8d3224','M-18 12L6 6H20L26 13 1 16Z'))
+        +emblem(-4,-21,1.21)+at(29,3,.74,path('#802820','M-9 6L6 0 14 5 8 8Z')+use('block'));
     case 'desert':
-      return back+front+at(-22,x-5,1.21,path('#c78343','M-4 14L4 12 18 15 10 16Z')+emblem(0,0,1))
-        +emblem(29,7-x,.67)+path('#ae743d','M-27 22l4-4 3 4ZM-19 23l2-2 3 2Z');
+      if(i===1) return path('#dc9351','M-48-1Q-26-29-7-19T44-17V25H-48Z')
+        +path('#ffedac','M-44-4Q-21-28-7-19Q-19-19-22-9Z')+front
+        +emblem(-15,-14,1.38)+emblem(-32,2,.6)+path('#c6894d','M18-5l4-5 5 5ZM28-4l4-3 4 4Z');
+      if(i===2) return path('#c68046','M-45-6-24-18-22-29H-6L-3-18 14-8 46-2V13H-45Z')
+        +path('#e8a85d','M-45-6-24-18-22-29H-14L-16-19-9-6Z')
+        +path('#ffe198','M-23-29H-6L-9-26H-23Z')+front+emblem(18,-13,1.13)+emblem(-24,9,.92);
+      return back+front+at(-22,-5,1.21,path('#c78343','M-4 14L4 12 18 15 10 16Z')+emblem(0,0,1))
+        +emblem(29,7,.67)+path('#ae743d','M-27 22l4-4 3 4ZM-19 23l2-2 3 2Z');
     case 'gold':
-      return back+front+at(x/2,-22,1.18,path('#2d1f20','M-17 13L1 8 21 12 14 16Z')+emblem(0,0,1))
+      if(i===1) return back+front+path('#412527','M-34-10-14-32 7-36 26-13-4-9Z')
+        +path('#ed9e14','M-36-4-16-25-6-22 4-33 17-28 8-28-4-15-14-19Z')
+        +path('#fff2a1','M-24-15-16-25-6-22-15-22ZM-6-22 4-33 2-27Z')
+        +emblem(12,-17,.9)+at(-15,-23,.85,glint);
+      if(i===2) return back+front+path('#477478','M-21-29Q30-26 7-16T39 3L31 12Q-21-9-1-18T-21-29Z')
+        +path('#a4c1a3','M-8-26Q16-24 1-18Q10-23-8-26ZM8-11L36 5Q13-2 8-11Z')
+        +emblem(-11,-17,.96)+emblem(20,-20,.55)+at(26,2,.74,glint);
+      return back+front+at(0,-22,1.18,path('#2d1f20','M-17 13L1 8 21 12 14 16Z')+emblem(0,0,1))
         +path('#ffbd27','M-34 13l3-7 6 1 2 5ZM24 11l3-5 5 1 1 4Z')
         +path('#fff4aa','M-31 6l6 1-4 3ZM27 6l5 1-3 2Z');
   }
@@ -142,12 +197,28 @@ function landTile(t,delay,index) {
   return `<g class="hex" data-resource="${t.resource}" role="img" aria-label="${escape(tileLabel(t))}" transform="translate(${f(x)} ${f(y)})"><g class="drop" style="--d:${delay}">`
     +`<use href="#fs-tile-${t.resource}-${index}"/>${t.number?token(t.number):''}</g></g>`;
 }
+// Tapered ripples, staggered over a larger repeat than a single tile.
+const swell=path('#a7efde','M-26 1Q-8-2 4-1L26 0Q6 2-3 1ZM-10 6L2 4 14 5 0 6Z');
+const waves=[[46,26,.78],[158,59,1],[264,19,.55],[91,139,.52],[212,169,.84],[311,98,.72],[29,202,.69],[146,237,.59],[281,222,1],[56,80,.43]]
+  .map(([x,y,s])=>at(x,y,s,swell)).join('');
+const fish=path('#a7efde','M-10 0Q-4-7 7-1L12-5V5L7 1Q-4 7-10 0Z')+sun(-6,-.6,.92,'#235d6c');
+const seaArt=[
+  at(-4,-4,.93,swell)+at(10,9,.52,swell),
+  at(-3,-6,.95,fish)+at(9,5,.64,fish)+at(-13,9,.45,fish),
+  path('#0a4957','M-25 6L-15-4-8-5-1-16 10-7 12 0 19-3 26 6Z')
+    +path('#80d8cc','M-12 1L-1-16-4-3ZM11 5L19-3 16 3Z')+at(0,6,1,swell),
+];
+function seaTile(tile,i) {
+  const c=center(tile,SIZE);
+  return at(f(c.x),f(c.y),1,`<polygon points="${hexPoints(SIZE-1.5)}" fill="url(#fs-depth)" stroke="#8fd0d3" stroke-opacity=".39" stroke-width="1.4"/>`
+    +`<use href="#fs-water-${[0,1,0,2,0,0,1][i%7]}" opacity=".2"/>`);
+}
 function defs(used) {
   const group=(id,body)=>`<g id="fs-${id}">${body}</g>`;
   return `<defs><clipPath id="fs-hex"><polygon points="${hexPoints(TILE-1.6)}"/></clipPath>
-<pattern id="fs-waves" width="172" height="120" patternUnits="userSpaceOnUse">
-<path fill="#89d9d5" opacity=".16" d="M7 28q10-11 19-3 8-7 18 1-9-4-18 3-8-7-19-1ZM81 90q12-12 22-3 10-9 21 0-11-5-21 4-10-9-22-1ZM128 40l13-2 14 2-14 1ZM35 101l10-2 15 2-15 1Z"/>
-<path fill="#9ae8d7" opacity=".23" d="M21 35l9-2 8 2-8 1ZM91 96l15-2 10 2-10 1ZM118 45h12l-6 2Z"/></pattern>
+<pattern id="fs-waves" width="353" height="263" patternUnits="userSpaceOnUse"><g opacity=".14">${waves}</g></pattern>
+<linearGradient id="fs-depth" x2="30%" y2="100%"><stop stop-color="#389ca6" stop-opacity=".43"/><stop offset="1" stop-color="#237587" stop-opacity=".29"/></linearGradient>
+${seaArt.map((art,i)=>group('water-'+i,art)).join('')}
 ${group('pine',pine)+group('peak',peak)+group('block',brick(0,0))+group('ear',ear)}
 ${used.map(r=>`<linearGradient id="fs-sky-${r}" x2="15%" y2="56%"><stop stop-color="${SKY[r]}"/><stop offset="1" stop-color="${COLORS[r]}"/></linearGradient>`
     +group('back-'+r,BACK[r])+group('front-'+r,FRONT[r])+group('art-'+r,MOTIF[r])
@@ -188,12 +259,21 @@ function harbor({h,a,b,x,y,r}) {
 }
 
 // ---- Pieces
-const pawn = `<ellipse cy="15" rx="12" ry="3.4" fill="#0a1f22" fill-opacity=".4"/><path d="M-10.5 14.5Q-9 9-6.5 6Q-9 2-5-3.5A7.5 7.5 0 1 1 5-3.5Q9 2 6.5 6Q9 9 10.5 14.5Z" fill="#2b3036" stroke="${CREAM}" stroke-width="2" stroke-linejoin="round"/><circle cx="-2.6" cy="-11" r="2" fill="#7d8791"/>`;
-const ship = `<path d="M0-24V5" stroke="${INK}" stroke-width="3"/><path d="M2.5-21Q17-10 2.5 1Z" fill="#20262b" stroke="${CREAM}" stroke-width="1.6" stroke-linejoin="round"/><path d="M-2.5-17Q-16-7-2.5 1Z" fill="#20262b" stroke="${CREAM}" stroke-width="1.6" stroke-linejoin="round"/><path d="M-21 5H21L14 16H-14Z" fill="#8a5527" stroke="${CREAM}" stroke-width="1.8" stroke-linejoin="round"/>`;
+const pawn = '<ellipse cy="15" rx="13" ry="4" fill="#0a1f22" opacity=".4"/>'
+  +`<path d="M-11 15V11L-8 9Q-4 4-7-1L-5-4A7.7 7.7 0 1 1 5-4L7-1Q4 4 8 9L11 11V15Z" fill="#171f2a" stroke="${CREAM}" stroke-width="2.2" stroke-linejoin="round"/>`
+  +path('#3b4c5e','M-5-6A6.4 6.4 0 0 1 4-15Q4-5-5-6ZM-5 0H2L-2 9H-7Q-4 6-5 0Z')
+  +path('#81919a','M-5-3H5L6-1H-6ZM-7 10H7L9 12H-9Z')+sun(-2.6,-12,2,'#a5bcca');
+const ship = `<g stroke="${CREAM}" stroke-width="1.9" stroke-linejoin="round">
+  <path d="M0-23V6" stroke-width="2.6"/>
+  <path fill="#17212d" d="M2-19Q15-12 17 1Q10-1 2 2ZM-2-15Q-12-11-16 2L-2 1Z"/>
+  <path fill="#603623" d="M-22 4Q-3 8 22 3L14 15H-13Z"/></g>`
+  +path('#445b6c','M4-16Q11-9 10-2L4 0ZM-5-11L-7-2-13 0Z')
+  +path('#ffb05f','M-1-24L-13-22-1-18ZM-19 6Q0 10 19 5L16 9Q-1 12-16 9Z')
+  +path('#c77438','M-16 9L7 11-12 13Z')+at(0,18,.83,swell);
 function renderPieces(board,scenario) {
   const pieces=board.pieces||startingPieces(board.tiles,scenario);
   const t=board.tiles.find(t=>key(t)===key(pieces.robber)),r=center(pieces.robber,SIZE);
-  let out=`<g class="piece" data-piece="robber" role="img" aria-label="Robber starts on ${LABELS[t.resource]}${t.number?' '+t.number:''}" transform="translate(${f(r.x+(t.number?27:8))} ${f(r.y+(t.number?-8:8))})"><title>Robber starts here${t.number?` (leave the ${t.number} token beneath it)`:''}</title>${at(0,0,t.number?.92:1.25,pawn)}</g>`;
+  let out=`<g class="piece" data-piece="robber" role="img" aria-label="Robber starts on ${LABELS[t.resource]}${t.number?' '+t.number:''}" transform="translate(${f(r.x+(t.number?27.5:8))} ${f(r.y+(t.number?-10:8))})"><title>Robber starts here${t.number?` (leave the ${t.number} token beneath it)`:''}</title>${at(0,0,t.number?.92:1.25,t.number?'<g transform="rotate(-11)">'+pawn+'</g>':pawn)}</g>`;
   if(pieces.pirate) {
     const p=center(pieces.pirate,SIZE),frame=pieces.pirate.location==='frame';
     out+=`<g class="piece" data-piece="pirate" data-location="${pieces.pirate.location}" role="img" aria-label="Pirate starts ${frame?'on this frame position':'on this sea hex'}" transform="translate(${f(p.x)} ${f(p.y)})"><title>Pirate starts ${frame?'on the sea frame; do not add a hex tile':'here'}</title>${frame?'<circle r="30" fill="#0f3c44" fill-opacity=".5" stroke="#a9dcdc" stroke-width="2" stroke-dasharray="5 5"/>':''}${at(0,2,.95,ship)}</g>`;
@@ -227,12 +307,17 @@ function bounds(board,badges) {
   return {x:box[0]-8,y:box[1]-8,w:box[2]-box[0]+16,h:box[3]-box[1]+16};
 }
 export function renderBoard(board,scenario,{caption=''}={}) {
-  // Cycle compositions per resource in the original order, before depth sorting.
-  const counts=new Map(),variants=new Map();
+  // Use original tile order and adjacency, both invariant under rotation.
+  // Avoid matching neighboring tiles, then balance usage across the board.
+  const variants=new Map(),counts=new Map();
   for(const tile of board.tiles) {
-    const i=counts.get(tile.resource)??0;
-    variants.set(tile,i);
-    counts.set(tile.resource,(i+1)%3);
+    if(tile.resource==='sea')continue;
+    const usage=counts.get(tile.resource)??[0,0,0],near=[0,0,0];
+    for(const [other,i] of variants)if(other.resource===tile.resource&&adjacent(tile,other))near[i]++;
+    const choice=[0,1,2].sort((a,b)=>near[a]-near[b]||usage[a]-usage[b])[0];
+    variants.set(tile,choice);
+    usage[choice]++;
+    counts.set(tile.resource,usage);
   }
   const land=board.tiles.filter(t=>t.resource!=='sea').sort((a,b)=>center(a).y-center(b).y||a.q-b.q);
   const sea=board.tiles.filter(t=>t.resource==='sea'),badges=placeBadges(board.harbors),v=bounds(board,badges);
@@ -243,7 +328,7 @@ export function renderBoard(board,scenario,{caption=''}={}) {
     // The page hides this fill and lets the waves run past the viewBox so the
     // map blends into its surroundings; exported images keep both, clipped.
     +`<rect class="ocean" x="${f(v.x)}" y="${f(v.y)}" width="${f(v.w)}" height="${f(v.h+foot)}" fill="#155560"/><rect class="waves" x="${f(v.x-1500)}" y="${f(v.y-1500)}" width="${f(v.w+3000)}" height="${f(v.h+3000)}" fill="url(#fs-waves)"/>`
-    +`<g class="sea" fill="#2b8290" fill-opacity=".38" stroke="#8fd0d3" stroke-opacity=".3" stroke-width="1.2">${sea.map(t=>{const c=center(t,SIZE);return `<polygon points="${hexPoints(SIZE-1.5,c.x,c.y)}"/>`;}).join('')}</g>`
+    +`<g class="sea">${sea.map(seaTile).join('')}</g>`
     +`<g class="coast">${shore(SIZE+15,'#27888f',.62)}${shore(SIZE+10,'#52b9b5')}${shore(SIZE+6.7,'#c2f4df')}${shore(SIZE+4.5,'#f3e0ae')}${outerOutline(board.tiles)}</g>`
     +`<g class="harbors">${badges.map(harbor).join('')}</g>`
     +`<g class="land">${land.map(t=>landTile(t,ring(t),variants.get(t))).join('')}</g>`
