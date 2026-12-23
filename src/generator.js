@@ -2,7 +2,7 @@ import { RESOURCES, SCENARIOS } from './scenarios.js';
 import { adjacent, coastEdges, edge, harborsConflict, key, intersections } from './geometry.js';
 import { startingGraph, scoreStarts } from './starts.js';
 import { startingPieces, validatePieces } from './pieces.js';
-export const DEFAULTS = { balance:'total', noAdjacentHarbors:true, noAdjacentRed:true, noAdjacentResources:false, recommendedHarbors:false, recommendedTiles:false, balanceStarts:true, foreignHarbors:true, variance:0 };
+export const DEFAULTS = { balance:'total', noAdjacentHarbors:true, noAdjacentRed:true, noAdjacentSame:false, noAdjacentResources:false, recommendedHarbors:false, recommendedTiles:false, balanceStarts:true, foreignHarbors:true, variance:0 };
 export const pips = n => n && n!==7 ? 6-Math.abs(7-n) : 0;
 export const isRed = n => n===6 || n===8;
 export function random(seed) {
@@ -95,6 +95,29 @@ function assignTerrain(template,options,scenario,rng,version) {
   }
   tiles.forEach(t=>t.number=null);return tiles;
 }
+// Whether a tile may keep its token next to these numbered neighbors.
+const tokenAllowed = (t,neighbors,options,scenario) =>
+  (!scenario.noRedGold||t.resource!=='gold'||!isRed(t.number))
+  &&(!options.noAdjacentRed||!isRed(t.number)||!neighbors.some(o=>isRed(o.number)))
+  &&(!options.noAdjacentSame||!neighbors.some(o=>o.number===t.number));
+// Swap clashing tokens within their region until no neighbors match. Only runs
+// (and only draws random numbers) when the option is on, so other maps keep
+// the boards their seeds have always produced.
+function separateSame(tiles,options,scenario,rng) {
+  const cells=tiles.filter(t=>t.number),neighbors=new Map(cells.map(t=>[t,cells.filter(o=>adjacent(t,o))]));
+  const allowed=t=>tokenAllowed(t,neighbors.get(t),options,scenario);
+  for(let i=0;i<4000;i++) {
+    const clashes=cells.filter(t=>!allowed(t));
+    if(!clashes.length)return true;
+    const a=clashes[Math.floor(rng()*clashes.length)],pool=cells.filter(t=>t.group===a.group&&t.number!==a.number);
+    if(!pool.length)return false;
+    const b=pool[Math.floor(rng()*pool.length)];
+    [a.number,b.number]=[b.number,a.number];
+    // Allow an occasional sideways step so the repair can't get stuck.
+    if(cells.filter(t=>!allowed(t)).length>clashes.length&&rng()>.02)[a.number,b.number]=[b.number,a.number];
+  }
+  return false;
+}
 function assignNumbers(tiles,template,options,scenario,rng) {
   if(options.recommendedTiles)return true;
   const redOK = (t,n) => !(isRed(n) && ((scenario.noRedGold && t.resource==='gold') || (options.noAdjacentRed && tiles.some(o=>isRed(o.number)&&adjacent(t,o)))));
@@ -113,7 +136,7 @@ function assignNumbers(tiles,template,options,scenario,rng) {
     if(!putRed(0))return false;
     cells.filter(t=>!t.number).forEach((t,i)=>t.number=other[i]);
   }
-  return true;
+  return !options.noAdjacentSame||separateSame(tiles,options,scenario,rng);
 }
 // Variance setting: 0 is as even as possible. Otherwise aim for a score
 // relative to a typical random token shuffle of this terrain: 100 is 1.5x its
@@ -138,7 +161,7 @@ function optimize(tiles,options,scenario,rng,version) {
     const a=cells[Math.floor(rng()*cells.length)],b=cells[Math.floor(rng()*cells.length)];
     if(a===b || a.group!==b.group || a.number===b.number)continue;
     [a.number,b.number]=[b.number,a.number];
-    const valid = [a,b].every(t=>(!scenario.noRedGold||t.resource!=='gold'||!isRed(t.number))&&(!options.noAdjacentRed||!isRed(t.number)||!neighbors.get(t).some(o=>isRed(o.number))));
+    const valid=[a,b].every(t=>tokenAllowed(t,neighbors.get(t),options,scenario));
     if(!valid){[a.number,b.number]=[b.number,a.number];continue;}
     const next=objective(),temp=(options.balance==='perTile'?0.3:3)*(1-i/9000)**2;
     if(next<=score || rng()<Math.exp((score-next)/Math.max(temp,0.001)))score=next;
@@ -161,7 +184,7 @@ function optimizeStarts(tiles,options,scenario,players,rng,version,target) {
     const a=cells[Math.floor(rng()*cells.length)],b=cells[Math.floor(rng()*cells.length)];
     if(a===b||a.group!==b.group||a.number===b.number)continue;
     [a.number,b.number]=[b.number,a.number];
-    const valid=[a,b].every(t=>(!scenario.noRedGold||t.resource!=='gold'||!isRed(t.number))&&(!options.noAdjacentRed||!isRed(t.number)||!neighbors.get(t).some(o=>isRed(o.number))));
+    const valid=[a,b].every(t=>tokenAllowed(t,neighbors.get(t),options,scenario));
     if(!valid||(options.balance!=='off'&&objective()>resourceLimit+1e-9)) {
       [a.number,b.number]=[b.number,a.number];continue;
     }
@@ -234,6 +257,7 @@ export function validateBoard(board) {
   }
   if(tiles.some(t=>['sea','desert'].includes(t.resource)?t.number!==null:!Number.isInteger(t.number)||t.number<2||t.number>12||t.number===7))errors.push('Invalid token on a tile.');
   if(options.noAdjacentRed && tiles.some((t,i)=>isRed(t.number)&&tiles.slice(i+1).some(o=>isRed(o.number)&&adjacent(t,o))))errors.push('Adjacent red tokens.');
+  if(options.noAdjacentSame && tiles.some((t,i)=>t.number&&tiles.slice(i+1).some(o=>o.number===t.number&&adjacent(t,o))))errors.push('Adjacent matching numbers.');
   if(s.noRedGold&&tiles.some(t=>t.resource==='gold'&&isRed(t.number)))errors.push('Red token on gold.');
   if(options.noAdjacentResources && tiles.some((t,i)=>!['sea','desert'].includes(t.resource)&&tiles.slice(i+1).some(o=>o.resource===t.resource&&adjacent(t,o))))errors.push('Adjacent matching resources.');
   if(!equalBag(harbors.map(h=>h.resource),s.harborTypes))errors.push('Incorrect harbor inventory.');
@@ -267,9 +291,12 @@ export function generateBoard(scenarioId,seed,settings={},context={}) {
     const board={version,players,scenarioId,seed:String(seed),options,tiles,harbors,pieces:startingPieces(tiles,s)};
     const errors=validateBoard(board);
     if(!errors.length)return board;
-    if(options.recommendedTiles)throw Error(`The rulebook layout conflicts with these settings: ${errors.join(' ')} Turn off the conflicting option or recommended tile placement.`);
+    if(options.recommendedTiles) {
+      const clashes=errors.map(e=>({'Adjacent red tokens.':'keeping 6s and 8s apart','Adjacent matching numbers.':'keeping matching numbers apart','Adjacent matching resources.':'keeping matching terrain apart'}[e]??e));
+      throw Error(`The rulebook layout conflicts with ${clashes.join(' and ')}. Turn that off, or turn off “Rulebook tiles and numbers”.`);
+    }
   }
-  throw Error('Could not find a board satisfying all selected constraints. Try another seed or relax a placement option. No rules were silently disabled.');
+  throw Error('No map with this name fits all of these settings. Try New map, or turn off one of the “Keep apart” options.');
 }
 export function boardStats(board) {
   const rows=production(board.tiles),totals=rows.map(r=>r.total);

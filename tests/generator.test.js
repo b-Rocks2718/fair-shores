@@ -30,7 +30,7 @@ function checkInventory(board){
  assert.deepEqual(validateBoard(board),[]);
 }
 test('requested defaults and player mappings',()=>{
- assert.deepEqual(DEFAULTS,{balance:'total',noAdjacentHarbors:true,noAdjacentRed:true,noAdjacentResources:false,recommendedHarbors:false,recommendedTiles:false,balanceStarts:true,foreignHarbors:true,variance:0});
+ assert.deepEqual(DEFAULTS,{balance:'total',noAdjacentHarbors:true,noAdjacentRed:true,noAdjacentSame:false,noAdjacentResources:false,recommendedHarbors:false,recommendedTiles:false,balanceStarts:true,foreignHarbors:true,variance:0});
  for(const family of ['base','shores','islands','desert'])for(const players of [3,4,5,6])assert.ok(getScenario(family,players));
 });
 test('probability pips match the 36 dice outcomes',()=>{

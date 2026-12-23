@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {SCENARIOS,RESOURCES} from '../src/scenarios.js';
 import {generateBoard,validateBoard,resourceBalanceScore,balanceScore} from '../src/generator.js';
 import {renderBoard} from '../src/render.js';
+import {NUMERALS} from '../src/numerals.js';
 import {key} from '../src/geometry.js';
 
 test('robber starts on a desert, or on 12 in scenarios without deserts',()=>{
@@ -44,8 +45,9 @@ test('SVG and print/export content includes the right pieces without hiding numb
   const b=generateBoard(s.id,'draw-pieces'),svg=renderBoard(b,s);
   assert.equal((svg.match(/data-piece="robber"/g)||[]).length,1);
   assert.equal((svg.match(/data-piece="pirate"/g)||[]).length,s.family==='base'?0:1);
-  if(b.pieces.pirate?.location==='frame')assert.match(svg,/ON FRAME/);
-  if(!b.tiles.some(t=>t.resource==='desert'))assert.match(svg,/>12<\/text>/);
+  if(b.pieces.pirate)assert.match(svg,b.pieces.pirate.location==='frame'?/Pirate starts on this frame position/:/Pirate starts on this sea hex/);
+  assert.equal((svg.match(/class="token"/g)||[]).length,b.tiles.filter(t=>t.number).length);
+  if(!b.tiles.some(t=>t.resource==='desert'))assert.ok(svg.includes(NUMERALS[12])&&svg.includes('leave the 12 token beneath it'));
  }
 });
 function resourceTotals(main,foreign){

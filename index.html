@@ -1,55 +1,151 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#163d42">
-  <meta name="description" content="Balanced Catan and Seafarers boards for 3–6 players, with exact component inventories and shareable seeds.">
-  <title>Fair Shores · Catan map generator</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23163d42' d='M32 2 59 17v30L32 62 5 47V17z'/%3E%3Cpath fill='%23eedca7' d='m16 42 16-27 16 27z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/src/style.css"><script type="module" src="/src/app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Fair Shores: balanced Catan map generator</title>
+  <meta name="description" content="Free Catan and Seafarers map generator for 3–6 players. Every board has even resources, fair starting spots and the real pieces from your box.">
+  <meta name="theme-color" content="#0d2b32">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fair-shores.pages.dev/">
+  <meta property="og:title" content="Fair Shores: balanced Catan maps">
+  <meta property="og:description" content="Even resources, fair starting spots, and the real pieces from your box. Base game and Seafarers, 3–6 players.">
+  <meta property="og:image" content="https://fair-shores.pages.dev/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/src/fonts/grenze-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/cabin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" src="/src/app.js"></script>
 </head>
 <body>
-  <header class="site-header"><a href="/" class="brand"><span class="brand-mark" aria-hidden="true">⌁</span> Fair Shores<span class="brand-caption">A CATAN MAP GENERATOR</span></a><button class="text-button" id="about-button">The idea behind the map <span aria-hidden="true">↗</span></button></header>
-  <main>
-    <div class="intro"><span class="edition">BASE CATAN + SEAFARERS<br><b>Made for your game night.</b></span></div>
-    <div class="workspace">
-      <aside class="settings panel" aria-label="Map settings">
-        <div class="panel-heading"><h2>Your next adventure</h2><span class="step">01 / SETUP</span></div>
-        <form id="settings-form">
-          <label class="field-label" for="family">Game & scenario</label>
-          <select id="family"><option value="base">Base Catan</option><optgroup label="Seafarers"><option value="shores">Heading for New Shores</option><option value="islands">Four / Six Islands</option><option value="desert">Through the Desert</option></optgroup></select>
-          <fieldset class="player-field"><legend>Players</legend><div class="segmented" id="players"><label><input type="radio" name="players" value="3"><span>3</span></label><label><input type="radio" name="players" value="4" checked><span>4</span></label><label><input type="radio" name="players" value="6"><span>5–6</span></label></div></fieldset>
-          <div class="section-label">A LITTLE MORE EVEN</div>
-          <label class="field-label" for="balance">Resource balance</label>
-          <select id="balance"><option value="total">Even total pips</option><option value="perTile">Even pips per tile</option><option value="off">Off / random resource totals</option></select>
-          <p class="field-help" id="balance-help">Aim for similar total production across all five resources.</p>
-          <div class="variance-field"><label class="field-label" for="variance">Resource variance <output id="variance-value" for="variance">As even as possible</output></label><input id="variance" type="range" min="0" max="100" step="5" value="0"><div class="range-scale" aria-hidden="true"><span>Even</span><span>Random</span><span>Lopsided</span></div></div>
-          <label class="toggle-row start-toggle"><span>Balance starting locations</span><input id="balanceStarts" type="checkbox" checked role="switch"><span class="switch" aria-hidden="true"></span></label>
-          <div class="section-label">PLACEMENT PREFERENCES</div>
-          <label class="toggle-row"><span>No adjacent harbors</span><input id="noAdjacentHarbors" type="checkbox" checked role="switch"><span class="switch" aria-hidden="true"></span></label>
-          <label class="toggle-row"><span>No adjacent red tokens</span><input id="noAdjacentRed" type="checkbox" checked role="switch"><span class="switch" aria-hidden="true"></span></label>
-          <label class="toggle-row"><span>No adjacent resources</span><input id="noAdjacentResources" type="checkbox" role="switch"><span class="switch" aria-hidden="true"></span></label>
-          <label class="toggle-row"><span>Recommended harbors</span><input id="recommendedHarbors" type="checkbox" role="switch"><span class="switch" aria-hidden="true"></span></label>
-          <label class="toggle-row" id="foreign-harbors-row"><span>Harbors beyond the starting island<small>Outer islands and past the desert; at least half stay on the starting island.</small></span><input id="foreignHarbors" type="checkbox" checked role="switch"><span class="switch" aria-hidden="true"></span></label>
-          <label class="toggle-row"><span>Recommended tiles</span><input id="recommendedTiles" type="checkbox" role="switch"><span class="switch" aria-hidden="true"></span></label>
-          <p id="settings-note" class="notice" hidden></p>
-          <button class="text-button reset" type="button" id="reset">Reset preferences</button>
-        </form>
-      </aside>
-      <section class="map-column" aria-label="Generated map">
-        <div class="map-panel panel">
-          <div class="map-heading"><div><p class="eyebrow" id="map-category">YOUR ISLAND AWAITS</p><h2 id="map-title">Base Catan</h2></div><div class="map-actions"><button id="share" class="icon-button" disabled><span aria-hidden="true">↗</span> Share</button><button id="print" class="icon-button" disabled><span aria-hidden="true">▤</span> Print</button><button id="download" class="icon-button" disabled><span aria-hidden="true">↓</span> SVG</button></div></div>
-          <div class="map-canvas" id="map-canvas"><div class="compass" aria-hidden="true">N<br>✧</div><div id="board" aria-busy="true"></div><div class="map-caption"><span id="board-seed">CHARTING YOUR SHORES…</span><span>FAIR SHORES / ATLAS NO. 01</span></div></div>
-          <div class="generate-bar"><div class="seed-field"><label class="field-label" for="seed">Map seed <span>KEEP A GOOD ONE</span></label><div class="seed-input"><input id="seed" form="settings-form" maxlength="64" spellcheck="false" autocomplete="off" aria-label="Map seed"><button type="button" id="new-seed" title="Choose a new random seed" aria-label="Choose a new random seed">⤨</button></div></div><button class="primary" id="generate" type="submit" form="settings-form"><span aria-hidden="true">⤨</span> Generate map <span aria-hidden="true">→</span></button></div>
-          <div class="map-footer"><span class="validation" id="validation">Preparing your board</span><span id="board-inventory"></span></div>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.5L6 20z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8L12 3.5 16.5 8M5 12v8h14v-8"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 20h14"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.5-5.6M17.5 2.5v4.3h-4.3"/></symbol>
+    <symbol id="i-build" viewBox="0 0 24 24"><path d="M12 2.5l4.3 2.5v5L12 12.5 7.7 10V5zM7.7 11.5L12 14v5l-4.3 2.5L3.4 19v-5zM16.3 11.5l4.3 2.5v5l-4.3 2.5L12 19v-5z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  </svg>
+
+  <header class="top">
+    <a class="brand" href="/" aria-label="Fair Shores home">
+      <svg viewBox="-26 -23 52 46" aria-hidden="true"><defs><clipPath id="mark"><path d="M-21 0-10.5-18.2h21L21 0 10.5 18.2h-21z"/></clipPath></defs><path d="M-25.5 0-12.75-22.1h25.5L25.5 0 12.75 22.1h-25.5z" fill="#f3e0ae"/><g clip-path="url(#mark)"><path d="M-26-23h52v46h-52z" fill="#2b8290"/><path d="M-26-23h52V-2Q14-10 2-1T-26 6z" fill="#f3e0ae"/><path d="M-26-23h52V-8Q14-16 2-7T-26 0z" fill="#1f7a45"/><path d="M-16 13q4-4 8 0t8 0 8 0 8 0" fill="none" stroke="#fdf3da" stroke-width="2.5" stroke-linecap="round"/></g></svg>
+      Fair Shores
+    </a>
+    <nav aria-label="Site">
+      <button class="quiet" id="open-saved" type="button">Saved<span class="wide"> maps</span> <span id="saved-count" class="count" hidden></span></button>
+      <button class="quiet" id="open-about" type="button">How it works</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="stage" id="stage" aria-label="Map">
+      <div class="stage-head">
+        <div class="titles"><h1 id="map-name">Drawing your map…</h1><p id="map-sub">&nbsp;</p></div>
+        <div class="tools">
+          <button class="tool" id="save" type="button" aria-pressed="false" disabled><svg><use href="#i-save"/></svg><span>Save</span></button>
+          <button class="tool" id="share" type="button" disabled><svg><use href="#i-share"/></svg><span>Share</span></button>
+          <button class="tool" id="export" type="button" aria-haspopup="menu" aria-expanded="false" disabled><svg><use href="#i-export"/></svg><span>Export</span></button>
+          <div class="menu" id="export-menu" role="menu" aria-label="Export this map" hidden>
+            <button role="menuitem" type="button" data-export="share-image" hidden>Share as image</button>
+            <button role="menuitem" type="button" data-export="png">Save image (PNG)</button>
+            <button role="menuitem" type="button" data-export="svg">Save vector (SVG)</button>
+            <button role="menuitem" type="button" data-export="print">Print</button>
+          </div>
         </div>
-        <p id="status" class="status" role="status" aria-live="polite"></p>
-        <section class="balance-panel panel" aria-labelledby="production-title"><div class="panel-heading"><div><p class="eyebrow">THE NUMBERS BEHIND THE ISLAND</p><h2 id="production-title">Resource production</h2></div><span id="spread-badge" class="badge">—</span></div><div id="production" class="production"></div><p class="chart-note" id="chart-note">Each pip represents one of the 36 equally likely dice outcomes.</p><div class="starts-summary"><div class="panel-heading"><h3>Starting choices</h3><span id="starts-count" class="badge">Evaluating starts…</span></div><p id="starts-description"></p></div></section>
-        <details class="setup-details panel"><summary>Before you set sail <span>Setup notes & component check</span></summary><div id="setup-notes"></div></details>
+      </div>
+      <div class="board" id="board" aria-busy="true"></div>
+      <div class="inspector" id="inspector" role="status" hidden></div>
+      <div class="stage-bar">
+        <button class="tool" id="turn" type="button" title="Turn the board to match your seat"><svg><use href="#i-turn"/></svg><span>Turn</span></button>
+        <div class="main-actions">
+          <button class="tool only-small" id="open-setup" type="button" aria-expanded="false" aria-controls="setup"><svg><use href="#i-settings"/></svg><span>Settings</span></button>
+          <button class="tool step" id="prev" type="button" aria-label="Previous map" disabled><svg><use href="#i-prev"/></svg></button>
+          <button class="primary" id="new-map" type="button">New map</button>
+          <button class="tool step" id="next" type="button" aria-label="Next map" disabled><svg><use href="#i-next"/></svg></button>
+        </div>
+        <button class="tool" id="build" type="button" disabled><svg><use href="#i-build"/></svg><span>Build it</span></button>
+      </div>
+      <div class="problem" id="problem" role="alert" hidden><p id="problem-text"></p><button class="tool" id="undo" type="button">Undo that change</button></div>
+      <section class="build-panel" id="build-panel" aria-labelledby="build-title" hidden>
+        <div class="build-head"><div><p id="build-count"></p><h2 id="build-title" tabindex="-1"></h2></div><button class="tool" id="build-exit" type="button" aria-label="Leave building mode"><svg><use href="#i-close"/></svg></button></div>
+        <p id="build-text"></p>
+        <ul class="pieces-list" id="build-list"></ul>
+        <div class="build-nav"><button class="tool" id="build-turn" type="button"><svg><use href="#i-turn"/></svg><span>Turn</span></button><button class="tool" id="build-back" type="button">Back</button><button class="primary" id="build-next" type="button">Next</button></div>
       </section>
-    </div>
-    <footer class="site-footer"><span>A little less setup. A lot more possibility.</span><span>Unofficial fan project · Not affiliated with CATAN GmbH.</span></footer>
+    </section>
+
+    <aside class="panel setup" id="setup" aria-label="Map settings">
+      <div class="sheet-head only-small"><h2>Settings</h2><button class="primary small" id="close-setup" type="button">Done</button></div>
+      <form id="form">
+        <fieldset class="games"><legend>Game</legend><div id="families"></div></fieldset>
+        <fieldset><legend>Players</legend><div class="segments">
+          <label><input type="radio" name="players" value="3"><span>3</span></label>
+          <label><input type="radio" name="players" value="4"><span>4</span></label>
+          <label><input type="radio" name="players" value="6"><span>5–6</span></label>
+        </div></fieldset>
+
+        <fieldset><legend>Balance resources by</legend><div class="segments">
+          <label><input type="radio" name="balance" value="total"><span>Total</span></label>
+          <label><input type="radio" name="balance" value="perTile"><span>Per tile</span></label>
+          <label><input type="radio" name="balance" value="off"><span>Don’t</span></label>
+        </div><p class="help" id="balance-help"></p></fieldset>
+        <div class="slider"><label for="variance">How even? <output id="variance-value" for="variance"></output></label><input id="variance" type="range" min="0" max="100" step="5"></div>
+        <label class="switch"><span>Fair starting spots<small>Enough good corners for everyone, and close totals in every seat.</small></span><input id="balanceStarts" type="checkbox" role="switch"><i aria-hidden="true"></i></label>
+
+        <fieldset class="group"><legend>Keep apart</legend>
+          <label class="switch"><span>6s and 8s</span><input id="noAdjacentRed" type="checkbox" role="switch"><i aria-hidden="true"></i></label>
+          <label class="switch"><span>Matching numbers</span><input id="noAdjacentSame" type="checkbox" role="switch"><i aria-hidden="true"></i></label>
+          <label class="switch"><span>Matching terrain</span><input id="noAdjacentResources" type="checkbox" role="switch"><i aria-hidden="true"></i></label>
+          <label class="switch"><span>Harbors</span><input id="noAdjacentHarbors" type="checkbox" role="switch"><i aria-hidden="true"></i></label>
+        </fieldset>
+        <fieldset class="group"><legend>Layout</legend>
+          <label class="switch" id="foreign-row"><span>Harbors on outer islands<small>At least half stay on the starting island.</small></span><input id="foreignHarbors" type="checkbox" role="switch"><i aria-hidden="true"></i></label>
+          <label class="switch"><span>Rulebook harbor spots</span><input id="recommendedHarbors" type="checkbox" role="switch"><i aria-hidden="true"></i></label>
+          <label class="switch"><span>Rulebook tiles and numbers</span><input id="recommendedTiles" type="checkbox" role="switch"><i aria-hidden="true"></i></label>
+        </fieldset>
+        <p class="note" id="settings-note" hidden></p>
+      </form>
+      <form id="seed-form" class="seed"><label for="seed">Map name</label><div><input id="seed" maxlength="64" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="go"><button class="tool" type="submit">Go</button></div><p class="help">The same name and settings always make the same map.</p></form>
+      <button class="quiet reset" id="reset" type="button">Reset settings</button>
+    </aside>
+
+    <aside class="panel report" id="report" aria-label="Fairness report">
+      <section aria-labelledby="resources-title"><h2 id="resources-title">Resources</h2><p class="verdict" id="resources-verdict"></p><div class="chart" id="chart"></div><p class="help" id="chart-note"></p></section>
+      <section aria-labelledby="draft-title"><h2 id="draft-title">Starting draft</h2><p class="verdict" id="draft-verdict"></p>
+        <label class="switch"><span>Show picks on the map</span><input id="show-draft" type="checkbox" role="switch"><i aria-hidden="true"></i></label>
+        <ol class="seats" id="seats"></ol><p class="help" id="draft-note"></p></section>
+      <section aria-labelledby="notes-title"><h2 id="notes-title">Setting up</h2><div id="notes"></div></section>
+      <footer><p>Unofficial fan project. CATAN is a trademark of CATAN GmbH, which isn’t affiliated with this site.</p></footer>
+    </aside>
   </main>
-  <dialog id="about"><button class="dialog-close icon-button" aria-label="Close explanation">×</button><p class="eyebrow">WHY FAIR SHORES?</p><h2>A good board gives every resource a chance.</h2><p>Dice are unpredictable. Your island’s production doesn’t have to be. Fair Shores rearranges the real number tokens to bring resource production closer together, while preserving the tiles, tokens, and regions needed by your scenario.</p><h3>Two ways to balance</h3><p><b>Even total pips</b> gives each resource a similar production budget. <b>Even pips per tile</b> keeps tile strength similar, so resources with more tiles retain more total production. Gold is reported separately because it can produce any resource.</p><p>Balance is a best-effort search, not a guarantee of equal starting positions or a mathematically optimal board. The production chart shows the result you actually get.</p><h3>Balance starting locations</h3><p>A board can have strong corners without giving just two or three spots an outsized advantage. This option favors enough mutually legal starting spots within one pip of the best for one per player. It penalizes the gap below the strongest group, with no hard cap on corner strength. It respects settlement spacing and only counts areas where starting settlements are allowed.</p><p>Resource balancing runs first. Starting-choice optimization then rearranges tokens without worsening that resource-balance score. On New Shores and Through the Desert, even-total-pip balancing slightly favors the starting island over the whole board. This is a pip-based, best-effort measure: it does not evaluate resource mix, harbor value, or both settlements through the snake draft.</p><h3>Rules, with room for your preferences</h3><p>Inventories and layouts follow the official 2020/2021 English rulebooks and 2023 extensions. Turning off red-token separation is a house-rule variant. Random harbor positions and resource balancing are optional setup variants. Fixed desert barriers and the ban on red tokens on gold in Through the Desert always apply.</p><p>Recommended tiles keep the printed terrain and numbers, overriding balancing. Conflicting placement settings produce an explanation. For New Shores with 5–6 players, the rulebook leaves the mainland variable; we use the base extension’s beginner layout there.</p><h3>More ideas for future game nights</h3><p>Comparing complete two-settlement starts could account for resource mix and draft order. Separating identical numbers could reduce reliance on one roll. Locking favorite tiles while rerolling the rest could help groups fine-tune an island.</p><p><a href="https://www.catan.com/understand-catan/game-rules" target="_blank" rel="noreferrer">Official rulebooks ↗</a> · <a href="https://www.seafarers-generator.com/" target="_blank" rel="noreferrer">Original inspiration ↗</a></p></dialog>
-  <noscript>This map generator needs JavaScript to create and display boards.</noscript>
-</body></html>
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="saved" aria-labelledby="saved-title"><div class="dialog-head"><h2 id="saved-title">Saved maps</h2><button class="tool" type="button" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></div><p id="saved-empty">Nothing saved yet. Press Save on a map you like and it stays here, on this device.</p><ul id="saved-list"></ul></dialog>
+
+  <dialog id="about" aria-labelledby="about-title"><div class="dialog-head"><h2 id="about-title">How it works</h2><button class="tool" type="button" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+    <p>Fair Shores shuffles the real pieces from your box, then moves number tokens around until the island is fair. It never invents a tile or a token, so you can always build what you see.</p>
+    <h3>Even resources</h3>
+    <p>The dots under a number are pips: how many of the 36 dice rolls produce it. <b>Total</b> gives lumber, brick, wool, grain and ore about the same number of pips. <b>Per tile</b> makes each tile about as strong as the next, so a resource with more tiles still produces more. Gold is counted separately, because it can become anything.</p>
+    <p>On New Shores and Through the Desert, balancing by total favors the starting island slightly, since that’s where everyone begins.</p>
+    <h3>Fair starting spots</h3>
+    <p>The generator spreads good corners out, so there are enough for everyone. When you press New map, it also plays out the starting draft on several islands and keeps one where every seat ends up close. In that draft, each seat takes the strongest open corner and prefers resources it doesn’t have. Your friends may choose differently.</p>
+    <h3>Reading the map</h3>
+    <p>Tap or point at any corner to see what a settlement there would produce. Tap a resource in the chart to find its tiles. Orange coastlines mark outer areas, where nobody starts. A dashed circle means the pirate waits on the sea frame.</p>
+    <h3>Rules it follows</h3>
+    <p>Layouts and piece counts come from the official 2020/2021 rulebooks and the 2023 extensions. Balancing, random harbor positions and harbors on outer islands are optional variants. In Through the Desert, the desert strip never moves and gold never gets a 6 or 8.</p>
+    <p><a href="https://www.catan.com/understand-catan/game-rules" target="_blank" rel="noreferrer">Official rulebooks</a> · <a href="https://www.seafarers-generator.com/" target="_blank" rel="noreferrer">The generator that inspired this one</a> · <a href="https://github.com/b-Rocks2718/fair-shores" target="_blank" rel="noreferrer">Source code</a></p>
+    <p class="keys help">Keyboard: <kbd>N</kbd> new map, <kbd>←</kbd> <kbd>→</kbd> previous and next, <kbd>R</kbd> turn the board.</p>
+  </dialog>
+  <noscript><p class="noscript">Fair Shores draws its maps in your browser, so it needs JavaScript turned on.</p></noscript>
+</body>
+</html>

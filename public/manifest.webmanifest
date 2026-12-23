@@ -1,0 +1,13 @@
+{
+  "name": "Fair Shores",
+  "short_name": "Fair Shores",
+  "description": "Balanced Catan and Seafarers maps for 3–6 players.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d2b32",
+  "theme_color": "#0d2b32",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

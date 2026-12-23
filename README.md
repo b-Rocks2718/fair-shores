@@ -1,6 +1,13 @@
 # Fair Shores
 
-A static Catan and Seafarers map generator for 3–6 players. It keeps the real component inventories and balances resource production by moving number tokens within each scenario’s permitted regions.
+A static Catan and Seafarers map generator for 3–6 players, live at <https://fair-shores.pages.dev>. It keeps the real component inventories and balances resource production by moving number tokens within each scenario’s permitted regions.
+
+- **The map comes first**, on every screen size. Changing a setting redraws it immediately.
+- **Every map has a name** (“Amber Gull 42”), which doubles as its seed. Step back and forth through this visit’s maps, save favorites on the device, or share a short link.
+- **Tap any corner** to see what a settlement there would produce.
+- **Starting draft**: a simulated snake draft shows what each seat would end up with.
+- **Build it** walks through the physical setup one kind of piece at a time, turns the board to match your seat, and keeps the phone awake.
+- Exports PNG and SVG, prints, installs to a home screen, and works offline after the first visit.
 
 ## Run locally
 
@@ -38,22 +45,22 @@ npm run preview
 
 The player selector offers **3**, **4**, and **5–6**. Seafarers keeps its separate three- and four-player layouts. The shared 5–6-player layout targets six comparable starting locations, so it has enough choices for either group size. Older shared links retain their original exact player count.
 
-Interior tiles include sea and desert. The board shows the **robber** as a pawn and the **pirate** as a ship when that scenario uses it. A pirate position labeled **ON FRAME** is part of the sea frame, not an additional tile. Physical frame pieces and starting settlements are not drawn; use the linked rulebook diagram to assemble the frame. Other Seafarers scenarios and other expansions are outside this version’s scope.
+Interior tiles include sea and desert. The board shows the **robber** as a pawn and the **pirate** as a ship when that scenario uses it. A pirate inside a dashed circle sits on the sea frame, not on an additional tile. Physical frame pieces and starting settlements are not drawn; use the linked rulebook diagram to assemble the frame. Other Seafarers scenarios and other expansions are outside this version’s scope.
 
 ## Balance and placement
 
-- **Even total pips** is the default. It minimizes squared differences between total pips on lumber, brick, wool, grain, and ore. For the base game, a typical result is 11/11/12/12/12 pips.
+- **Total** is the default. It minimizes squared differences between total pips on lumber, brick, wool, grain, and ore. For the base game, a typical result is 11/11/12/12/12 pips.
 - In **New Shores and Through the Desert**, even-total-pip balance compares the starting island and the whole board, giving starting-island evenness **15% more weight**. Relative spread is normalized to account for the areas' different pip budgets. In equivalent units the score is `(wholeVariance + 1.15 × mainVariance × (wholeMean / mainMean)²) / 2.15`. This permits a small whole-board tradeoff to improve starting-island access. Base Catan and Four/Six Islands retain whole-board balancing because all islands are available for starting settlements. Per-tile balancing is unchanged.
-- **Even pips per tile** minimizes differences between each resource’s average tile strength. Resources with more tiles retain higher total production.
-- **Resource variance** (0–100, default 0) sets how uneven resource production should be instead of always minimizing it. 0 is as even as possible. Higher values target a balance score relative to a typical random token shuffle of the same terrain: 100 is 1.5× a random board’s resource spread (standard deviation), so about 67 matches an unbalanced board. The slider applies to both balance modes and is disabled when balance is off.
-- **Off / random resource totals** skips resource-total optimization. Turn off starting-choice balance too for an unoptimized token shuffle.
-- **Balance starting locations** starts on. It favors enough mutually legal starts within one pip of the best for one per player (targeting six for the 5–6 option), rather than placing a hard cap on any corner. A large gap after just two or three strong choices is penalized. This option works independently of resource balancing; when both are on, it cannot worsen the resource-balance score already achieved, including the starting-island preference.
+- **Per tile** minimizes differences between each resource’s average tile strength. Resources with more tiles retain higher total production.
+- **How even?** (resource variance, 0–100, default 0) sets how uneven resource production should be instead of always minimizing it. 0 is as even as possible. Higher values target a balance score relative to a typical random token shuffle of the same terrain: 100 is 1.5× a random board’s resource spread (standard deviation), so about 67 matches an unbalanced board. The slider applies to both balance modes and is disabled when balance is off.
+- **Don’t** skips resource-total optimization. Turn off starting-choice balance too for an unoptimized token shuffle.
+- **Fair starting spots** starts on. It favors enough mutually legal starts within one pip of the best for one per player (targeting six for the 5–6 option), rather than placing a hard cap on any corner. A large gap after just two or three strong choices is penalized. This option works independently of resource balancing; when both are on, it cannot worsen the resource-balance score already achieved, including the starting-island preference.
 - Gold is excluded from the five-resource objective and shown separately. Its pip count can vary because it exchanges tokens with other terrain in the same legal region. This is not a guarantee of balance between gold access, settlement corners, starting players, or individual islands.
-- **No adjacent harbors** and **no adjacent red tokens** start on. The three other requested placement options start off.
+- **Keep apart** has separate switches for 6s and 8s, matching numbers, matching terrain, and harbors. 6s and 8s and harbors start on; the others start off. Keeping matching numbers apart means no two neighboring tiles share a number, so one roll never pays a corner twice. It only changes the search when it’s on, so it needed no new map version.
 - Adjacent means sharing a hex edge for terrain/tokens. With harbor separation on, harbors cannot share a coastal endpoint: at least one unused edge separates them. With it off, harbors may meet at an endpoint but never occupy the same edge. This is a custom harbor variant.
 - Resource separation applies to all productive terrain, including gold. Sea and desert are exempt; in particular, the desert barrier must remain contiguous.
 - Random harbor placement keeps the most spread-out of three legal layouts (mean distance to the nearest harbor), giving slightly more space between ports on average.
-- **Harbors beyond the starting island** (New Shores and Through the Desert; on by default) lets random harbors sit on outer islands, on the far side of the desert, or on the desert barrier’s coast. At least half of the harbors (rounded up) stay on the starting island. This is a variant: the rulebooks put every harbor on the starting island. Maps from earlier versions keep harbors on the starting island.
+- **Harbors on outer islands** (New Shores and Through the Desert; on by default) lets random harbors sit on outer islands, on the far side of the desert, or on the desert barrier’s coast. At least half of the harbors (rounded up) stay on the starting island. This is a variant: the rulebooks put every harbor on the starting island. Maps from earlier versions keep harbors on the starting island.
 - In New Shores and Through the Desert, the foreign area’s land/sea layout is the most clustered of eight random candidates (fewest islands, with single-hex islands counted extra). This favors fewer, larger islands while keeping variety. Single-hex islands are never generated (from map version 5). Recommended tiles keep the printed layout, which has single-hex islands in some scenarios.
 - Recommended harbors preserve the diagram’s positions but shuffle harbor types.
 - Recommended tiles preserve the printed terrain and number arrangement and bypass balancing. Other selected constraints remain enforced; a conflict is reported rather than ignored.
@@ -65,7 +72,17 @@ Starting-location optimization runs after resource balancing. For each pip thres
 
 The starting-choice pass keeps the best result and never worsens its initial starting-gap penalty or the resource-balance score. The UI reports how many strong starts can coexist and flags remaining gaps. It does not guarantee equal strategic value: resource diversity, ports, number diversity, expansion paths, and the two-settlement snake draft are not part of this pip-based measure. Recommended tiles bypass both optimizations.
 
-New share links use generator **version 3**, which adds the starting-island pip preference. Existing version 1 and 2 links reproduce their original tile and harbor layouts; regression fixtures cover both. Version 1 has starting-location optimization off, while version 2 preserves its original whole-board pip objective and exact player count. Robber and pirate markers are also shown on these older maps. Changing settings or generating a fresh map uses the current version. Introduce a new version when changing either algorithm or scenario data if old links must remain stable.
+### Seat fairness
+
+New map tries up to 16 names, within a time budget of about 0.3 seconds, and keeps the board whose simulated draft is most even. The name alone reproduces that board, so this selection needs no map version, and typing a name never triggers it. It’s skipped when Fair starting spots is off or the rulebook’s tiles are used.
+
+The simulation (`src/draft.js`) plays the snake draft with every seat taking the strongest open corner. A corner is worth its pips, plus 1.5 for each resource the seat doesn’t produce yet, plus 0.25 for any harbor. In tests, choosing among 12 names cut the average gap between the best and worst seat from about 2–3 pips to about 0.5–1.5. It’s a yardstick, not a model of how people play.
+
+### Links and versions
+
+Links look like `#v5/base/4/amber-gull-42/numbers-apart,variance-40`: map version, scenario, players, name, and only the settings that differ from the defaults in `src/links.js`. Treat those defaults and flag names as a permanent format. Older links, which hold URI-encoded JSON, still open.
+
+Version 3 added the starting-island pip preference. Existing version 1 and 2 links reproduce their original tile and harbor layouts; regression fixtures cover both. Version 1 has starting-location optimization off, while version 2 preserves its original whole-board pip objective and exact player count. Robber and pirate markers are also shown on these older maps. Changing settings or generating a fresh map uses the current version. Introduce a new version when changing either algorithm or scenario data if old links must remain stable.
 
 ## Rulebook sources and interpretation
 
@@ -97,12 +114,10 @@ This app needs no backend, database, secrets, paid API, or runtime dependencies.
 3. Set the build command to **`npm run build`** and the output directory to **`dist`**.
 4. Use Node.js 22 or newer for the build, then deploy.
 
-Alternatively, run `npm run build` locally and upload `dist` through Pages Direct Upload. See [Cloudflare’s static HTML guide](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/). No site has been published as part of this implementation.
+The live site is already set up this way: pushing to `main` deploys it. Files in `public/` are copied to the site root. When adding a file to `src/`, list it in `public/sw.js` too so it works offline; a test checks this.
 
 ## Useful next additions
 
-- Compare complete two-settlement starts, including resource mix and draft order, to refine the current pip-based starting-choice balance.
-- An option to separate identical numbers, so a position depends less heavily on one roll.
 - Tile and number locks for rerolling only part of a board.
 - An option to balance the main island separately from the whole map, without changing its token pool.
 
@@ -114,10 +129,17 @@ Alternatively, run `npm run build` locally and upload `dist` through Pages Direc
 - `src/starts.js`: eligible starting-corner graph, exact compatible-start counts, and relative starting-strength assessment.
 - `src/pieces.js`: robber and pirate placement and validation.
 - `src/worker.js`: browser worker entry point.
-- `src/render.js`: original SVG board and terrain artwork.
-- `src/app.js` and `src/style.css`: responsive UI, settings persistence, sharing, SVG export, and print view.
+- `src/draft.js`: corner details and the simulated starting draft.
+- `src/render.js`: original SVG board artwork, designed to be read at phone size.
+- `src/numerals.js`: token numerals as outlines, generated from Grenze Bold, so they look the same everywhere.
+- `src/links.js` and `src/names.js`: share links, stored settings, and map names.
+- `src/export.js`: PNG, SVG, and image sharing.
+- `src/app.js` and `src/style.css`: the interface, building mode, and print view.
+- `src/fonts/`: Grenze and Cabin, self-hosted under the SIL Open Font License (`public/licenses/`).
+- `public/`: icons, link preview image, web app manifest, offline worker, and cache headers.
 - `tests/generator.test.js`: independent inventory fixtures, probability checks, many-seed constraints, determinism, balance comparisons, and mutation tests for validation.
 - `tests/starts.test.js`: elite-group examples, spacing checks against brute force, player counts, starting-region eligibility, optimization comparisons, and legacy-link fixtures.
 - `tests/setup.test.js`: starting pieces, frame positions, SVG markers, main-island resource preference, and version 2 compatibility.
+- `tests/draft.test.js`, `tests/links.test.js`, `tests/render.test.js`: draft legality and seat fairness, link round trips across every version, harbor badge spacing, board turning, and separated numbers.
 
 Unofficial fan project. CATAN is a trademark of CATAN GmbH; this project is not affiliated with or endorsed by them.

@@ -31,3 +31,17 @@ export function intersections(tiles) {
   }
   return [...vertices.values()];
 }
+// Turn the board clockwise in 60° steps, for display only. A flat-top grid maps
+// onto itself, so artwork and labels stay upright while the island turns.
+const turn = ({q,r},steps) => { for(let i=0;i<steps;i++)[q,r]=[-r,q+r]; return {q:q||0,r:r||0}; };
+export function rotatePoint({x,y},steps) {
+  const a=steps*Math.PI/3; return {x:x*Math.cos(a)-y*Math.sin(a),y:x*Math.sin(a)+y*Math.cos(a)};
+}
+export function rotateBoard(board,steps) {
+  steps=((steps%6)+6)%6;
+  if(!steps)return board;
+  const spin=o=>o&&{...o,...turn(o,steps)};
+  return {...board,tiles:board.tiles.map(spin),
+    harbors:board.harbors.map(h=>({...spin(h),side:(h.side+steps)%6})),
+    pieces:board.pieces&&{robber:spin(board.pieces.robber),pirate:spin(board.pieces.pirate)}};
+}
